@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>固定主播带货视频生成器</title>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --text: #18181b;
+      --muted: #64748b;
+      --accent: #6c5ce7;
+      --accent2: #4f46e5;
+      --soft: #f5f3ff;
+      --ok: #16a34a;
+      --err: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .wrap {
+      max-width: 1320px;
+      margin: 22px auto 60px;
+      padding: 0 22px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .anchor-preview {
+      width: 100%;
+      aspect-ratio: 9 / 12;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .anchor-preview img, .anchor-preview video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .anchor-tag {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(15,23,42,0.72);
+      color: #fff;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin: 12px 0 6px;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.14);
+    }
+    textarea { resize: vertical; min-height: 68px; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .row > * { flex: 1; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 640px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      transition: transform .1s, opacity .15s;
+    }
+    button:hover { opacity: 0.94; }
+    button:active { transform: scale(0.99); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.ghost {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #e2e8f0;
+    }
+    button.tab-btn {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      padding: 10px 14px;
+    }
+    button.tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border-color: transparent;
+    }
+    .scene-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      transition: opacity .2s;
+    }
+    .scene-card.disabled { opacity: 0.48; }
+    .scene-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .scene-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .scene-num {
+      background: var(--soft);
+      color: var(--accent);
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: 800;
+    }
+    .switch-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      margin: 0;
+      font-weight: 600;
+    }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .status-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .status-box.ok { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+    .status-box.err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .result-video {
+      width: 100%;
+      max-height: 520px;
+      border-radius: 14px;
+      background: #000;
+      margin-top: 12px;
+    }
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      gap: 8px;
+    }
+    .history-item a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .upload-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      font-size: 13px;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎬 固定主播带货视频生成器 <span class="pill">零代码 · 中英双语 · 免费配音</span></h1>
+    <div class="row" style="flex:0 0 auto; gap:8px;">
+      <button class="ghost" onclick="loadTemplate('zh')">🇨🇳 填入中文带货示例</button>
+      <button class="ghost" onclick="loadTemplate('en')">🇺🇸 填入英文海外示例</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- 左侧：固定主播档案 + 历史成品 -->
+    <div>
+      <div class="card">
+        <h2>👩 我的固定主播</h2>
+        <div class="anchor-preview" id="anchorPreview">
+          <img src="/assets/fixed-anchor.jpg" alt="固定主播" />
+          <div class="anchor-tag">已锁定固定人物</div>
+        </div>
+
+        <label>当前视频语言与配音方案</label>
+        <div class="row">
+          <button id="btnLangZh" class="tab-btn active" onclick="switchLang('zh')">🇨🇳 国内中文</button>
+          <button id="btnLangEn" class="tab-btn" onclick="switchLang('en')">🇺🇸 海外英文</button>
+        </div>
+
+        <label>主播免费配音声音</label>
+        <select id="voiceSelect"></select>
+
+        <div class="row">
+          <div>
+            <label>说话语速</label>
+            <select id="rateSelect">
+              <option value="-5%">温和偏慢</option>
+              <option value="+0%">正常语速</option>
+              <option value="+5%" selected>带货轻快（推荐）</option>
+              <option value="+10%">快节奏广告</option>
+              <option value="+15%">极速信息流</option>
+            </select>
+          </div>
+          <div>
+            <label>视频画幅</label>
+            <select id="ratioSelect">
+              <option value="9:16" selected>9:16 竖屏</option>
+              <option value="16:9">16:9 横屏</option>
+            </select>
+          </div>
+        </div>
+
+        <label>视频左上角品牌名</label>
+        <input type="text" id="brandBadge" value="精选好物实测" placeholder="如：Top Pick Review / 精选好物实测" />
+
+        <div class="row" style="margin-top:14px;">
+          <input type="file" id="avatarFile" accept="video/*,image/*" style="display:none" onchange="uploadAnchor()" />
+          <button class="ghost" onclick="document.getElementById('avatarFile').click()">更换主播视频/照片</button>
+          <input type="file" id="bgmFile" accept="audio/*" style="display:none" onchange="uploadBgm()" />
+          <button class="ghost" onclick="document.getElementById('bgmFile').click()">上传背景音乐</button>
+        </div>
+        <div id="bgmHint" class="hint">背景音乐：未设置（可选）</div>
+
+        <button style="width:100%;margin-top:12px;" onclick="saveAnchorSettings()">💾 保存为默认主播设置</button>
+        <div id="saveHint" class="hint"></div>
+      </div>
+
+      <div class="card">
+        <h2>📁 最近做好的视频</h2>
+        <div id="historyList" class="hint">还没有生成记录</div>
+      </div>
+    </div>
+
+    <!-- 右侧：纯中文傻瓜填表区（完全无代码） -->
+    <div>
+      <!-- 第 1 幕：固定主播开场 -->
+      <div class="scene-card" id="card_s1">
+        <div class="scene-head">
+          <div class="scene-title"><span class="scene-num">第 1 幕</span> 固定主播开场推荐（自动出现你的欧美小姐姐）</div>
+          <label class="switch-label"><input type="checkbox" id="en_s1" checked onchange="toggleScene('s1')" /> 启用这一幕</label>
+        </div>
+        <label>主播开场说的话（自动配音 + 自动打字幕）</label>
+        <textarea id="s1_narration"></textarea>
+        <div class="grid2">
+          <div>
+            <label>卡片卖点 1 标题</label>
+            <input type="text" id="s1_c1_title" />
+            <label>卖点 1 一句话说明</label>
+            <input type="text" id="s1_c1_sub" />
+          </div>
+          <div>
+            <label>卡片卖点 2 标题</label>
+            <input type="text" id="s1_c2_title" />
+            <label>卖点 2 一句话说明</label>
+            <input type="text" id="s1_c2_sub" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 第 2 幕：痛点大字金句 -->
+      <div class="scene-card" id="card_s2">
+        <div class="scene-head">
+          <div class="scene-title"><span class="scene-num">第 2 幕</span> 大字痛点过场（3 秒抓住眼球）</div>
+          <label class="switch-label"><input type="checkbox" id="en_s2" checked onchange="toggleScene('s2')" /> 启用这一幕</label>
+        </div>
+        <label>主播这一幕说的话</label>
+        <textarea id="s2_narration"></textarea>
+        <div class="grid2">
+          <div>
+            <label>屏幕中间超大字标题</label>
+            <input type="text" id="s2_title" />
+          </div>
+          <div>
+            <label>标题下方补充一句</label>
+            <input type="text" id="s2_sub" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 第 3 幕：商品实拍 / Gemini 视频展示 -->
+      <div class="scene-card" id="card_s3">
+        <div class="scene-head">
+          <div class="scene-title"><span class="scene-num">第 3 幕</span> 商品实拍 / 展示画面（把商品图或 Gemini 生成的带货视频传这里）</div>
+          <label class="switch-label"><input type="checkbox" id="en_s3" checked onchange="toggleScene('s3')" /> 启用这一幕</label>
+        </div>
+        <label>主播介绍商品说的话</label>
+        <textarea id="s3_narration"></textarea>
+        <div class="grid2">
+          <div>
+            <label>展示标题</label>
+            <input type="text" id="s3_title" />
+          </div>
+          <div>
+            <label>画面右下角小标签</label>
+            <input type="text" id="s3_tag" />
+          </div>
+        </div>
+        <label>上传商品视频或高清商品图（支持 .mp4 / .jpg / .png）</label>
+        <div class="row">
+          <div class="upload-pill" id="s3_media_label" style="flex:1">未上传（如果不传，可取消勾选这一幕或留默认展示框）</div>
+          <input type="file" id="s3_file" accept="video/*,image/*" style="display:none" onchange="uploadProductMedia()" />
+          <button class="ghost" style="flex:0 0 140px" onclick="document.getElementById('s3_file').click()">📤 上传商品素材</button>
+        </div>
+      </div>
+
+      <!-- 第 4 幕：效果对比柱状图 -->
+      <div class="scene-card" id="card_s4">
+        <div class="scene-head">
+          <div class="scene-title"><span class="scene-num">第 4 幕</span> 效果对比图（转化率最高的一页）</div>
+          <label class="switch-label"><input type="checkbox" id="en_s4" checked onchange="toggleScene('s4')" /> 启用这一幕</label>
+        </div>
+        <label>主播对比讲解的话</label>
+        <textarea id="s4_narration"></textarea>
+        <div class="grid2">
+          <div>
+            <label>对比大标题</label>
+            <input type="text" id="s4_title" />
+          </div>
+          <div>
+            <label>右上角高亮倍数标签（如：锁温提升 3× / 3× Warmer）</label>
+            <input type="text" id="s4_badge" />
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>我们的产品名称</label>
+            <input type="text" id="s4_good_label" />
+            <label>我们的实测数据</label>
+            <input type="text" id="s4_good_val" />
+          </div>
+          <div>
+            <label>普通竞品名称</label>
+            <input type="text" id="s4_bad_label" />
+            <label>普通竞品数据</label>
+            <input type="text" id="s4_bad_val" />
+          </div>
+        </div>
+        <label>底部总结一句话</label>
+        <input type="text" id="s4_summary" />
+      </div>
+
+      <!-- 第 5 幕：6 宫格核心卖点 -->
+      <div class="scene-card" id="card_s5">
+        <div class="scene-head">
+          <div class="scene-title"><span class="scene-num">第 5 幕</span> 6 大核心卖点总览</div>
+          <label class="switch-label"><input type="checkbox" id="en_s5" checked onchange="toggleScene('s5')" /> 启用这一幕</label>
+        </div>
+        <label>主播总结卖点的话</label>
+        <textarea id="s5_narration"></textarea>
+        <div class="grid2">
+          <div>
+            <label>大标题</label>
+            <input type="text" id="s5_title" />
+          </div>
+          <div>
+            <label>底部引导按钮文字</label>
+            <input type="text" id="s5_cta" />
+          </div>
+        </div>
+        <label>6 个短卖点（每格 4～8 个字最清晰）</label>
+        <div class="grid3">
+          <input type="text" id="s5_f1" placeholder="卖点 1" />
+          <input type="text" id="s5_f2" placeholder="卖点 2" />
+          <input type="text" id="s5_f3" placeholder="卖点 3" />
+          <input type="text" id="s5_f4" placeholder="卖点 4" />
+          <input type="text" id="s5_f5" placeholder="卖点 5" />
+          <input type="text" id="s5_f6" placeholder="卖点 6" />
+        </div>
+      </div>
+
+      <!-- 第 6 幕：固定主播结尾促单 -->
+      <div class="scene-card" id="card_s6">
+        <div class="scene-head">
+          <div class="scene-title"><span class="scene-num">第 6 幕</span> 固定主播结尾促单（自动再次出现欧美小姐姐）</div>
+          <label class="switch-label"><input type="checkbox" id="en_s6" checked onchange="toggleScene('s6')" /> 启用这一幕</label>
+        </div>
+        <label>主播结尾促单说的话</label>
+        <textarea id="s6_narration"></textarea>
+        <div class="grid2">
+          <div>
+            <label>优惠福利卡片标题</label>
+            <input type="text" id="s6_c1_title" />
+            <label>福利补充</label>
+            <input type="text" id="s6_c1_sub" />
+          </div>
+          <div>
+            <label>行动引导标题</label>
+            <input type="text" id="s6_c2_title" />
+            <label>行动补充</label>
+            <input type="text" id="s6_c2_sub" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部一键生成 -->
+      <div class="card">
+        <button id="generateBtn" onclick="generateVideo()" style="width:100%;padding:16px;font-size:17px;">
+          🚀 一键免费配音 + 生成高清带货视频
+        </button>
+        <div id="statusBox" class="status-box" style="display:none"></div>
+        <div id="resultWrap" style="display:none">
+          <video id="resultVideo" class="result-video" controls></video>
+          <div style="margin-top:12px;text-align:center;">
+            <a id="downloadBtn" download style="display:inline-block;padding:12px 26px;border-radius:12px;background:#16a34a;color:#fff;font-weight:800;text-decoration:none;">⬇️ 下载高清成品视频 (.mp4)</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentLang = 'zh';
+    let avatarSrc = 'assets/fixed-anchor.jpg';
+    let bgmSrc = '';
+    let productMediaSrc = '';
+    let pollTimer = null;
+
+    const TEMPLATES = {
+      zh: {
+        brandBadge: '精选好物实测',
+        voice: 'zh-CN-XiaoxiaoNeural',
+        s1_narration: '秋冬挑帽子想要显脸小又保暖，这顶立体花朵针织盆帽真的可以闭眼入。',
+        s1_c1_title: '加宽帽檐显脸小',
+        s1_c1_sub: '修饰脸型，不压发型不勒头',
+        s1_c2_title: '双层细密针织锁温',
+        s1_c2_sub: '寒风天出门也能暖呼呼',
+        s2_narration: '普通针织帽戴半小时就勒额头起球，还特别容易显得没精神。',
+        s2_title: '普通针织帽 又勒头又显老气',
+        s2_sub: '选错版型和颜色，再贵的秋冬大衣也穿不出气质',
+        s3_narration: '你看这顶藕紫拼深紫的立体手工花朵，上头非常提气色，随手折叠装包也不会变形。',
+        s3_title: '实拍上身与细节展示',
+        s3_tag: '实拍 · 细节展示',
+        s4_narration: '实测防风锁温效果比普通单层帽高出三倍，戴一整天依然轻盈透气。',
+        s4_title: '同样寒风出门，保暖差距一目了然',
+        s4_badge: '锁温提升 3×',
+        s4_good_label: '本款双层针织盆帽',
+        s4_good_val: '防风锁温 95%',
+        s4_bad_label: '普通单层薄毛线帽',
+        s4_bad_val: '易透风 32%',
+        s4_summary: '加厚双层织法叠加护耳帽檐，既保暖又显脸小',
+        s5_narration: '立体手工花朵、显白配色、双层保暖、高弹不勒头，日常散步旅游都能搭。',
+        s5_title: '一顶搞定整个秋冬穿搭',
+        s5_cta: '点击下方链接 · 限时特惠',
+        s5_f: ['立体手工花', '显白高级色', '双层护耳暖', '显脸小帽檐', '高弹不勒头', '折叠不变形'],
+        s6_narration: '现在专场有限时活动，拍两顶更划算，喜欢的直接点下方链接带走！',
+        s6_c1_title: '限时拍两顶立减',
+        s6_c1_sub: '支持 7 天无理由试戴',
+        s6_c2_title: '点击下方链接直接抢',
+        s6_c2_sub: '点赞收藏不迷路'
+      },
+      en: {
+        brandBadge: 'Top Pick Review',
+        voice: 'en-US-JennyNeural',
+        s1_narration: 'If you want a cozy winter hat that actually flatters your face, this knit bucket hat is a total game changer.',
+        s1_c1_title: 'Face-Framing Brim',
+        s1_c1_sub: 'Flattering fit without flattening hair',
+        s1_c2_title: 'Double-Layer Warmth',
+        s1_c2_sub: 'Soft, windproof & breathable all day',
+        s2_narration: 'Most cheap knit hats leave red marks on your forehead and lose their shape after one week.',
+        s2_title: 'Tight, Itchy & Loses Shape Fast',
+        s2_sub: 'Why ordinary winter hats ruin your outfit instead of elevating it',
+        s3_narration: 'Look at the sculpted 3D floral detail and soft stretch knit — you can fold it right into your bag and it pops right back.',
+        s3_title: 'Real-Life Fit & Texture',
+        s3_tag: 'Real Try-On',
+        s4_narration: 'Tested in freezing wind, the double-layer knit keeps you three times warmer while staying super lightweight.',
+        s4_title: 'Cold Wind Test: Clear Difference',
+        s4_badge: '3× Warmer',
+        s4_good_label: 'Our Double-Layer Knit Hat',
+        s4_good_val: '95% Wind-Lock',
+        s4_bad_label: 'Standard Single-Layer Hat',
+        s4_bad_val: '32% Heat Kept',
+        s4_summary: 'Plush double-knit warmth meets effortless everyday style',
+        s5_narration: 'Handmade 3D flower, soft stretch fit, ear-covering warmth, and packable design for every winter look.',
+        s5_title: '6 Reasons You Will Wear It Daily',
+        s5_cta: 'Shop Now · Limited Winter Offer',
+        s5_f: ['3D Knit Flower', 'Flattering Tone', 'Ear Warmth', 'Slimming Brim', 'Zero Headaches', 'Fold & Pack'],
+        s6_narration: 'Grab yours while the winter bundle deal is still live — tap the link below before it sells out!',
+        s6_c1_title: 'Buy 2 Save More',
+        s6_c1_sub: '30-Day Hassle-Free Returns',
+        s6_c2_title: 'Tap Link Below to Shop',
+        s6_c2_sub: 'Save this video for winter inspo'
+      }
+    };
+
+    function renderAnchorPreview(src) {
+      const box = document.getElementById('anchorPreview');
+      const url = src.startsWith('http') ? src : '/' + src.replace(/^\/+/, '');
+      const isVid = /\.(mp4|webm|mov)(\?|$)/i.test(url);
+      box.innerHTML = isVid
+        ? `<video src="${url}" autoplay loop muted playsinline></video><div class="anchor-tag">已锁定固定主播（视频）</div>`
+        : `<img src="${url}" alt="固定主播" /><div class="anchor-tag">已锁定固定主播（定妆照）</div>`;
+    }
+
+    function toggleScene(id) {
+      const checked = document.getElementById('en_' + id).checked;
+      document.getElementById('card_' + id).classList.toggle('disabled', !checked);
+    }
+
+    function loadTemplate(lang) {
+      currentLang = lang;
+      document.getElementById('btnLangZh').classList.toggle('active', lang === 'zh');
+      document.getElementById('btnLangEn').classList.toggle('active', lang === 'en');
+      const t = TEMPLATES[lang];
+      document.getElementById('brandBadge').value = t.brandBadge;
+      document.getElementById('voiceSelect').value = t.voice;
+      document.getElementById('s1_narration').value = t.s1_narration;
+      document.getElementById('s1_c1_title').value = t.s1_c1_title;
+      document.getElementById('s1_c1_sub').value = t.s1_c1_sub;
+      document.getElementById('s1_c2_title').value = t.s1_c2_title;
+      document.getElementById('s1_c2_sub').value = t.s1_c2_sub;
+      document.getElementById('s2_narration').value = t.s2_narration;
+      document.getElementById('s2_title').value = t.s2_title;
+      document.getElementById('s2_sub').value = t.s2_sub;
+      document.getElementById('s3_narration').value = t.s3_narration;
+      document.getElementById('s3_title').value = t.s3_title;
+      document.getElementById('s3_tag').value = t.s3_tag;
+      document.getElementById('s4_narration').value = t.s4_narration;
+      document.getElementById('s4_title').value = t.s4_title;
+      document.getElementById('s4_badge').value = t.s4_badge;
+      document.getElementById('s4_good_label').value = t.s4_good_label;
+      document.getElementById('s4_good_val').value = t.s4_good_val;
+      document.getElementById('s4_bad_label').value = t.s4_bad_label;
+      document.getElementById('s4_bad_val').value = t.s4_bad_val;
+      document.getElementById('s4_summary').value = t.s4_summary;
+      document.getElementById('s5_narration').value = t.s5_narration;
+      document.getElementById('s5_title').value = t.s5_title;
+      document.getElementById('s5_cta').value = t.s5_cta;
+      t.s5_f.forEach((v, i) => { document.getElementById('s5_f' + (i + 1)).value = v; });
+      document.getElementById('s6_narration').value = t.s6_narration;
+      document.getElementById('s6_c1_title').value = t.s6_c1_title;
+      document.getElementById('s6_c1_sub').value = t.s6_c1_sub;
+      document.getElementById('s6_c2_title').value = t.s6_c2_title;
+      document.getElementById('s6_c2_sub').value = t.s6_c2_sub;
+    }
+
+    function switchLang(lang) {
+      currentLang = lang;
+      document.getElementById('btnLangZh').classList.toggle('active', lang === 'zh');
+      document.getElementById('btnLangEn').classList.toggle('active', lang === 'en');
+      document.getElementById('voiceSelect').value = lang === 'en' ? 'en-US-JennyNeural' : 'zh-CN-XiaoxiaoNeural';
+      document.getElementById('brandBadge').value = lang === 'en' ? 'Top Pick Review' : '精选好物实测';
+    }
+
+    async function uploadFileToServer(file) {
+      const res = await fetch(`/api/upload?filename=${encodeURIComponent(file.name)}`, {
+        method: 'POST',
+        body: file
+      }).then(r => r.json());
+      if (!res.ok) throw new Error(res.error || '上传失败');
+      return res.path;
+    }
+
+    async function uploadAnchor() {
+      const file = document.getElementById('avatarFile').files?.[0];
+      if (!file) return;
+      try {
+        avatarSrc = await uploadFileToServer(file);
+        renderAnchorPreview(avatarSrc);
+        await saveAnchorSettings();
+      } catch (e) {
+        alert('上传失败：' + e.message);
+      }
+    }
+
+    async function uploadBgm() {
+      const file = document.getElementById('bgmFile').files?.[0];
+      if (!file) return;
+      try {
+        bgmSrc = await uploadFileToServer(file);
+        document.getElementById('bgmHint').textContent = '背景音乐：已上传 ✅';
+        await saveAnchorSettings();
+      } catch (e) {
+        alert('上传失败：' + e.message);
+      }
+    }
+
+    async function uploadProductMedia() {
+      const file = document.getElementById('s3_file').files?.[0];
+      if (!file) return;
+      try {
+        productMediaSrc = await uploadFileToServer(file);
+        document.getElementById('s3_media_label').textContent = '✅ 已上传商品素材：' + file.name;
+      } catch (e) {
+        alert('上传失败：' + e.message);
+      }
+    }
+
+    async function saveAnchorSettings() {
+      const profileId = currentLang === 'en' ? 'overseas' : 'default';
+      const res = await fetch('/api/profiles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: profileId,
+          name: currentLang === 'en' ? '欧美固定女主播（海外英文版）' : '欧美固定女主播（国内中文版）',
+          voice: document.getElementById('voiceSelect').value,
+          rate: document.getElementById('rateSelect').value,
+          brandBadge: document.getElementById('brandBadge').value.trim(),
+          accentColor: '#6C5CE7',
+          avatarSrc,
+          bgmSrc
+        })
+      }).then(r => r.json());
+      document.getElementById('saveHint').textContent = res.ok
+        ? '✅ 已保存！下次打开自动记住你的固定主播与声音。'
+        : '❌ 保存失败';
+    }
+
+    function collectScenes() {
+      const scenes = [];
+      if (document.getElementById('en_s1').checked) {
+        scenes.push({
+          type: 'avatar-card',
+          topBadge: currentLang === 'en' ? 'Top Pick' : '实测推荐',
+          narration: document.getElementById('s1_narration').value.trim(),
+          cards: [
+            { badge: currentLang === 'en' ? '01 · Highlight' : '01 · 核心卖点', title: document.getElementById('s1_c1_title').value.trim(), subtitle: document.getElementById('s1_c1_sub').value.trim() },
+            { badge: currentLang === 'en' ? '02 · Benefit' : '02 · 体验升级', title: document.getElementById('s1_c2_title').value.trim(), subtitle: document.getElementById('s1_c2_sub').value.trim() }
+          ]
+        });
+      }
+      if (document.getElementById('en_s2').checked) {
+        scenes.push({
+          type: 'big-hook',
+          topBadge: currentLang === 'en' ? 'Pain Point' : '避坑提醒',
+          title: document.getElementById('s2_title').value.trim(),
+          subtitle: document.getElementById('s2_sub').value.trim(),
+          narration: document.getElementById('s2_narration').value.trim()
+        });
+      }
+      if (document.getElementById('en_s3').checked) {
+        scenes.push({
+          type: 'product-demo',
+          topBadge: currentLang === 'en' ? 'Closer Look' : '实拍展示',
+          title: document.getElementById('s3_title').value.trim(),
+          mediaSrc: productMediaSrc || avatarSrc,
+          mediaTag: document.getElementById('s3_tag').value.trim(),
+          narration: document.getElementById('s3_narration').value.trim()
+        });
+      }
+      if (document.getElementById('en_s4').checked) {
+        scenes.push({
+          type: 'compare-bar',
+          topBadge: currentLang === 'en' ? 'Side-by-Side Test' : '实测对比',
+          title: document.getElementById('s4_title').value.trim(),
+          compareBadge: document.getElementById('s4_badge').value.trim(),
+          narration: document.getElementById('s4_narration').value.trim(),
+          compareRows: [
+            { label: document.getElementById('s4_good_label').value.trim(), tag: currentLang === 'en' ? 'Best' : '推荐', valueText: document.getElementById('s4_good_val').value.trim(), percent: 94, highlight: true },
+            { label: document.getElementById('s4_bad_label').value.trim(), valueText: document.getElementById('s4_bad_val').value.trim(), percent: 34, highlight: false }
+          ],
+          compareSummary: document.getElementById('s4_summary').value.trim()
+        });
+      }
+      if (document.getElementById('en_s5').checked) {
+        const icons = ['✿', '✦', '♨', '◎', '〰', '✓'];
+        const features = [1, 2, 3, 4, 5, 6].map((n, idx) => ({
+          num: '0' + n,
+          icon: icons[idx],
+          title: document.getElementById('s5_f' + n).value.trim() || ('卖点 ' + n),
+          desc: ''
+        }));
+        scenes.push({
+          type: 'feature-grid',
+          topBadge: currentLang === 'en' ? 'Key Highlights' : '核心卖点总览',
+          title: document.getElementById('s5_title').value.trim(),
+          narration: document.getElementById('s5_narration').value.trim(),
+          features,
+          footerCta: document.getElementById('s5_cta').value.trim()
+        });
+      }
+      if (document.getElementById('en_s6').checked) {
+        scenes.push({
+          type: 'avatar-card',
+          topBadge: currentLang === 'en' ? 'Limited Offer' : '限时福利',
+          narration: document.getElementById('s6_narration').value.trim(),
+          cards: [
+            { badge: currentLang === 'en' ? 'Deal' : '限时优惠', title: document.getElementById('s6_c1_title').value.trim(), subtitle: document.getElementById('s6_c1_sub').value.trim() },
+            { badge: currentLang === 'en' ? 'Shop Now' : '立即下单', title: document.getElementById('s6_c2_title').value.trim(), subtitle: document.getElementById('s6_c2_sub').value.trim() }
+          ]
+        });
+      }
+      return scenes;
+    }
+
+    async function generateVideo() {
+      const scenes = collectScenes();
+      if (!scenes.length) {
+        alert('请至少勾选启用 1 幕内容！');
+        return;
+      }
+      const btn = document.getElementById('generateBtn');
+      const statusBox = document.getElementById('statusBox');
+      const resultWrap = document.getElementById('resultWrap');
+      btn.disabled = true;
+      resultWrap.style.display = 'none';
+      statusBox.style.display = 'block';
+      statusBox.className = 'status-box';
+      statusBox.textContent = '⏳ 正在合成固定主播配音并渲染高清视频，请稍候约 30 秒...';
+
+      const payload = {
+        ratio: document.getElementById('ratioSelect').value,
+        profileId: currentLang === 'en' ? 'overseas' : 'default',
+        voice: document.getElementById('voiceSelect').value,
+        rate: document.getElementById('rateSelect').value,
+        brandBadge: document.getElementById('brandBadge').value.trim(),
+        defaultAvatarSrc: avatarSrc,
+        bgmSrc,
+        autoTts: true,
+        async: true,
+        scenes
+      };
+
+      const res = await fetch('/api/ad-video/render', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(r => r.json());
+
+      if (!res.ok) {
+        statusBox.className = 'status-box err';
+        statusBox.textContent = '❌ 启动失败：' + res.error;
+        btn.disabled = false;
+        return;
+      }
+
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        const j = await fetch('/api/jobs/' + res.jobId).then(r => r.json());
+        const job = j.job;
+        if (!job) return;
+        statusBox.textContent = '⏳ ' + (job.message || '正在处理中...');
+        if (job.status === 'done') {
+          clearInterval(pollTimer);
+          btn.disabled = false;
+          statusBox.className = 'status-box ok';
+          statusBox.textContent = `✅ 生成成功！时长 ${job.totalDurationSec} 秒 · 大小 ${job.sizeText}`;
+          document.getElementById('resultVideo').src = job.downloadUrl;
+          document.getElementById('downloadBtn').href = job.downloadUrl;
+          resultWrap.style.display = 'block';
+          refreshHistory();
+        } else if (job.status === 'error') {
+          clearInterval(pollTimer);
+          btn.disabled = false;
+          statusBox.className = 'status-box err';
+          statusBox.textContent = '❌ 生成失败：' + job.error;
+          refreshHistory();
+        }
+      }, 1500);
+    }
+
+    async function refreshHistory() {
+      const res = await fetch('/api/jobs').then(r => r.json());
+      const box = document.getElementById('historyList');
+      const done = (res.jobs || []).filter(j => j.status === 'done');
+      if (!done.length) {
+        box.textContent = '还没有生成记录';
+        return;
+      }
+      box.innerHTML = done.slice(0, 6).map(j => `
+        <div class="history-item">
+          <div>
+            <strong>${j.ratio} 视频</strong>（${j.totalDurationSec || '?'}秒 · ${j.sizeText || ''}）
+          </div>
+          <a href="${j.downloadUrl}" target="_blank">播放/下载</a>
+        </div>
+      `).join('');
+    }
+
+    async function init() {
+      const vRes = await fetch('/api/voices').then(r => r.json());
+      const vs = document.getElementById('voiceSelect');
+      vs.innerHTML = (vRes.voices || []).map(v => `<option value="${v.id}">${v.label}</option>`).join('');
+
+      const pRes = await fetch('/api/profiles').then(r => r.json());
+      const p = (pRes.profiles || []).find(x => x.id === 'default') || pRes.profiles?.[0];
+      if (p) {
+        if (p.avatarSrc) avatarSrc = p.avatarSrc;
+        if (p.bgmSrc) {
+          bgmSrc = p.bgmSrc;
+          document.getElementById('bgmHint').textContent = '背景音乐：已设置 ✅';
+        }
+        renderAnchorPreview(avatarSrc);
+      }
+      loadTemplate('zh');
+      refreshHistory();
+    }
+
+    init();
+  </script>
+</body>
+</html>

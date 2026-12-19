@@ -1,0 +1,24 @@
+[
+  {
+    "id": "default",
+    "name": "欧美固定女主播（国内中文版）",
+    "lang": "zh",
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "rate": "+5%",
+    "brandBadge": "精选好物实测",
+    "accentColor": "#6C5CE7",
+    "avatarSrc": "assets/fixed-anchor.jpg",
+    "bgmSrc": ""
+  },
+  {
+    "id": "overseas",
+    "name": "欧美固定女主播（海外英文版）",
+    "lang": "en",
+    "voice": "en-US-JennyNeural",
+    "rate": "+5%",
+    "brandBadge": "Top Pick Review",
+    "accentColor": "#6C5CE7",
+    "avatarSrc": "assets/fixed-anchor.jpg",
+    "bgmSrc": ""
+  }
+]

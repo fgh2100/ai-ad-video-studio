@@ -1,0 +1,62 @@
+name: Auto Render Ad Video
+
+on:
+  push:
+    paths:
+      - 'video-orders/**'
+      - 'public/assets/fixed-anchor.*'
+  workflow_dispatch:
+    inputs:
+      order_file:
+        description: 'Order JSON path'
+        required: false
+        default: 'video-orders/latest-order.json'
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies (Node + Edge-TTS)
+        run: |
+          npm ci
+          python3 -m pip install --upgrade pip
+          python3 -m pip install edge-tts
+
+      - name: Render voiced ad video
+        run: |
+          ORDER_PATH="${{ github.event.inputs.order_file || 'video-orders/latest-order.json' }}"
+          node scripts/render-from-order.mjs "$ORDER_PATH"
+
+      - name: Upload MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: latest-ad-video
+          path: out/latest-ad-video.mp4
+          retention-days: 14
+
+      - name: Publish Direct Download Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-video
+          name: 最新带货广告成品 (Latest Ad Video)
+          body: |
+            由固定主播自动化流水线最新渲染生成，直接点击下方 `latest-ad-video.mp4` 即可下载。
+          files: out/latest-ad-video.mp4
+          make_latest: true

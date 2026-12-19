@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+out/
+public/assets/ad-voice-*.mp3
+public/assets/voiceover-*.mp3
+public/assets/cloud-order-voice.mp3
+.DS_Store

@@ -1,0 +1,61 @@
+{
+  "lang": "en",
+  "ratio": "9:16",
+  "profileId": "overseas",
+  "brandBadge": "Top Pick Review",
+  "defaultAvatarSrc": "assets/fixed-anchor.jpg",
+  "scenes": [
+    {
+      "type": "avatar-card",
+      "topBadge": "Top Pick",
+      "narration": "If you want a cozy winter hat that actually flatters your face, this knit bucket hat is a total game changer.",
+      "cards": [
+        { "badge": "01 · Flattering Fit", "title": "Face-Framing Brim", "subtitle": "Never flattens your hair" },
+        { "badge": "02 · All-Day Warmth", "title": "Double-Layer Knit", "subtitle": "Soft, windproof & breathable" }
+      ]
+    },
+    {
+      "type": "big-hook",
+      "topBadge": "Stop Settling",
+      "title": "Tight, Itchy & Loses Shape Fast",
+      "subtitle": "Most winter hats leave forehead marks in 20 minutes",
+      "narration": "Most cheap winter hats leave red marks on your forehead and lose their shape after one week."
+    },
+    {
+      "type": "compare-bar",
+      "topBadge": "Warmth Test",
+      "title": "Cold Wind Test: Clear Difference",
+      "compareBadge": "3× Warmer",
+      "narration": "Tested in freezing wind, the double-layer knit keeps you three times warmer while staying super lightweight.",
+      "compareRows": [
+        { "label": "Our Double-Layer Knit Hat", "tag": "Best", "valueText": "95% Wind-Lock", "percent": 94, "highlight": true },
+        { "label": "Standard Single-Layer Hat", "valueText": "32% Heat Kept", "percent": 34, "highlight": false }
+      ],
+      "compareSummary": "Plush double-knit warmth meets effortless everyday style"
+    },
+    {
+      "type": "feature-grid",
+      "topBadge": "6 Highlights",
+      "title": "6 Reasons You Will Wear It Daily",
+      "narration": "Handmade 3D flower, soft stretch fit, ear-covering warmth, and packable design for every winter look.",
+      "features": [
+        { "num": "01", "icon": "✿", "title": "3D Knit Flower", "desc": "Sculpted detail" },
+        { "num": "02", "icon": "✦", "title": "Flattering Tone", "desc": "Brightens skin" },
+        { "num": "03", "icon": "♨", "title": "Ear Warmth", "desc": "Blocks cold wind" },
+        { "num": "04", "icon": "◎", "title": "Slimming Brim", "desc": "Soft face frame" },
+        { "num": "05", "icon": "〰", "title": "Zero Headaches", "desc": "High stretch knit" },
+        { "num": "06", "icon": "✓", "title": "Fold & Pack", "desc": "Pops right back" }
+      ],
+      "footerCta": "Shop Now · Limited Winter Offer"
+    },
+    {
+      "type": "avatar-card",
+      "topBadge": "Limited Deal",
+      "narration": "Grab yours while the winter bundle deal is still live — tap the link below before it sells out!",
+      "cards": [
+        { "badge": "Bundle Deal", "title": "Buy 2 Save More", "subtitle": "30-Day Easy Returns" },
+        { "badge": "Shop Now", "title": "Tap Link Below", "subtitle": "Save for winter inspo" }
+      ]
+    }
+  ]
+}

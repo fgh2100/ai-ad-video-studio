@@ -1,60 +1,168 @@
 {
-  "lang": "en",
+  "lang": "zh",
+  "profileId": "default",
   "ratio": "9:16",
-  "profileId": "overseas",
-  "brandBadge": "Top Pick Review",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "rate": "+5%",
+  "brandBadge": "精选好物实测",
+  "bgColor": "#FAF9F5",
+  "accentColor": "#6C5CE7",
+  "accentColor2": "#4F46E5",
+  "textColor": "#18181B",
   "defaultAvatarSrc": "assets/fixed-anchor.jpg",
+  "defaultAvatarType": "auto",
+  "bgmSrc": "",
+  "bgmVolume": 0.14,
   "scenes": [
     {
+      "id": "s1",
       "type": "avatar-card",
-      "topBadge": "Top Pick",
-      "narration": "If you want a cozy winter hat that actually flatters your face, this knit bucket hat is a total game changer.",
+      "topBadge": "实测推荐",
+      "narration": "秋冬选围巾怕扎脖子？这条双面羊绒围巾，亲肤又显白，真的可以闭眼入。",
       "cards": [
-        { "badge": "01 · Flattering Fit", "title": "Face-Framing Brim", "subtitle": "Never flattens your hair" },
-        { "badge": "02 · All-Day Warmth", "title": "Double-Layer Knit", "subtitle": "Soft, windproof & breathable" }
+        {
+          "badge": "01 · 亲肤不扎",
+          "title": "细腻双面羊绒触感",
+          "subtitle": "贴颈佩戴柔软如云，敏感肌也安心"
+        },
+        {
+          "badge": "02 · 显白提气色",
+          "title": "双面高级莫兰迪配色",
+          "subtitle": "一围即亮肤色，秋冬大衣百搭"
+        }
       ]
     },
     {
+      "id": "s2",
       "type": "big-hook",
-      "topBadge": "Stop Settling",
-      "title": "Tight, Itchy & Loses Shape Fast",
-      "subtitle": "Most winter hats leave forehead marks in 20 minutes",
-      "narration": "Most cheap winter hats leave red marks on your forehead and lose their shape after one week."
+      "topBadge": "避坑提醒",
+      "title": "普通围巾 又扎脖子又显暗沉",
+      "subtitle": "面料粗糙易起静电，颜色发灰还拉低整套穿搭质感",
+      "narration": "普通化纤围巾戴一会儿就刺痒起静电，颜色发灰，还特别显暗沉。"
     },
     {
+      "id": "s3",
+      "type": "checklist-ring",
+      "topBadge": "质检实测清单",
+      "title": "4 项双面羊绒硬标准",
+      "subtitle": "从绒感细腻度到锁边工艺，条条实测过关",
+      "ringPercent": 99,
+      "ringCaption": "好评率 99%",
+      "narration": "这条双面羊绒围巾，从贴肤柔顺度、双面配色到精致礼盒包装，全都实测过关。",
+      "checklist": [
+        {
+          "step": "01",
+          "title": "双面细腻羊绒质感",
+          "desc": "软糯亲肤不扎颈，久戴无刺痒",
+          "checked": true
+        },
+        {
+          "step": "02",
+          "title": "一巾两色显白提气色",
+          "desc": "正反双面随意切换，黄皮也显亮",
+          "checked": true
+        },
+        {
+          "step": "03",
+          "title": "加长加宽多系法",
+          "desc": "既能当围巾，室内还能当披肩",
+          "checked": true
+        },
+        {
+          "step": "04",
+          "title": "高颜值礼盒包装",
+          "desc": "送闺蜜送长辈有面子，自留更实用",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "s4",
       "type": "compare-bar",
-      "topBadge": "Warmth Test",
-      "title": "Cold Wind Test: Clear Difference",
-      "compareBadge": "3× Warmer",
-      "narration": "Tested in freezing wind, the double-layer knit keeps you three times warmer while staying super lightweight.",
+      "topBadge": "亲肤与锁温实测",
+      "title": "同样寒风天出门，舒适度差距一目了然",
+      "compareBadge": "亲肤度提升 3×",
+      "narration": "实测亲肤柔软度和锁温保暖力远超普通围巾，轻盈不压肩，戴一整天都舒服。",
       "compareRows": [
-        { "label": "Our Double-Layer Knit Hat", "tag": "Best", "valueText": "95% Wind-Lock", "percent": 94, "highlight": true },
-        { "label": "Standard Single-Layer Hat", "valueText": "32% Heat Kept", "percent": 34, "highlight": false }
+        {
+          "label": "本款双面羊绒围巾",
+          "tag": "推荐",
+          "valueText": "亲肤锁温 96%",
+          "percent": 96,
+          "highlight": true
+        },
+        {
+          "label": "普通化纤混纺围巾",
+          "valueText": "易扎颈 35%",
+          "percent": 35,
+          "highlight": false
+        }
       ],
-      "compareSummary": "Plush double-knit warmth meets effortless everyday style"
+      "compareSummary": "双面细密绒感叠加双色高级调色，保暖不臃肿，上身立刻提气色"
     },
     {
+      "id": "s5",
       "type": "feature-grid",
-      "topBadge": "6 Highlights",
-      "title": "6 Reasons You Will Wear It Daily",
-      "narration": "Handmade 3D flower, soft stretch fit, ear-covering warmth, and packable design for every winter look.",
+      "topBadge": "核心卖点总览",
+      "title": "一条承包整个秋冬质感穿搭",
+      "subtitle": "通勤、约会、旅行、节日送礼一条搞定",
+      "narration": "亲肤不扎、显白提气色、双面两用又轻暖，礼盒装送礼自留都合适。",
       "features": [
-        { "num": "01", "icon": "✿", "title": "3D Knit Flower", "desc": "Sculpted detail" },
-        { "num": "02", "icon": "✦", "title": "Flattering Tone", "desc": "Brightens skin" },
-        { "num": "03", "icon": "♨", "title": "Ear Warmth", "desc": "Blocks cold wind" },
-        { "num": "04", "icon": "◎", "title": "Slimming Brim", "desc": "Soft face frame" },
-        { "num": "05", "icon": "〰", "title": "Zero Headaches", "desc": "High stretch knit" },
-        { "num": "06", "icon": "✓", "title": "Fold & Pack", "desc": "Pops right back" }
+        {
+          "num": "01",
+          "icon": "✦",
+          "title": "亲肤不扎颈",
+          "desc": "软糯贴肤触感"
+        },
+        {
+          "num": "02",
+          "icon": "✿",
+          "title": "显白提气色",
+          "desc": "不挑肤色更衬人"
+        },
+        {
+          "num": "03",
+          "icon": "⇄",
+          "title": "双面两色戴",
+          "desc": "一条顶两条搭"
+        },
+        {
+          "num": "04",
+          "icon": "♨",
+          "title": "轻盈强锁温",
+          "desc": "防风保暖不压肩"
+        },
+        {
+          "num": "05",
+          "icon": "◎",
+          "title": "围巾披肩两用",
+          "desc": "大尺寸随意造型"
+        },
+        {
+          "num": "06",
+          "icon": "✓",
+          "title": "送礼自留皆宜",
+          "desc": "精致礼盒有质感"
+        }
       ],
-      "footerCta": "Shop Now · Limited Winter Offer"
+      "footerCta": "点击下方链接 · 秋冬限时特惠"
     },
     {
+      "id": "s6",
       "type": "avatar-card",
-      "topBadge": "Limited Deal",
-      "narration": "Grab yours while the winter bundle deal is still live — tap the link below before it sells out!",
+      "topBadge": "限时福利",
+      "narration": "趁现在秋冬专场有优惠，送礼自留都可以多备一条，点击下方链接直接抢！",
       "cards": [
-        { "badge": "Bundle Deal", "title": "Buy 2 Save More", "subtitle": "30-Day Easy Returns" },
-        { "badge": "Shop Now", "title": "Tap Link Below", "subtitle": "Save for winter inspo" }
+        {
+          "badge": "限时礼遇",
+          "title": "送礼自留拍两条更划算",
+          "subtitle": "附赠高颜值礼盒 · 支持 7 天无理由"
+        },
+        {
+          "badge": "立即下单",
+          "title": "点击下方链接领取优惠",
+          "subtitle": "点赞 · 收藏不错过秋冬好物"
+        }
       ]
     }
   ]

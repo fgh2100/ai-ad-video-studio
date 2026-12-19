@@ -15,7 +15,7 @@ import { LaoTanAdProps, LaoTanScene } from '../types/laotanAd';
 import { hexToRgba, resolveMediaSrc } from '../utils/media';
 
 const FONT_FAMILY =
-  '"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif';
+  '"Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif';
 
 export const calculateLaoTanAdMetadata: CalculateMetadataFunction<LaoTanAdProps> = ({
   props,
@@ -441,7 +441,7 @@ const ChecklistRingScene: React.FC<{
           gap: 24,
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 22, fontWeight: 700, color: props.accentColor }}>
             {scene.topBadge || props.brandBadge}
           </div>
